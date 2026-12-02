@@ -235,7 +235,7 @@ async function aloitapeli(airport, moved = false) {
 document
   .querySelector("#alotusnäyttö #btn1")
   .addEventListener("mouseup", (e) => {
-    //TODO: siirtyä peliin koodi
+    //siirtyä peliin koodi
     alotusnäyttö.style.display = "none";
     asetukset.style.display = "none";
     vaikeustasomenu.style.display = "none";
