@@ -15,6 +15,8 @@ const vaikeustasomenu = document.getElementById("Vaikeustaso");
 vaikeustasomenu.style.display = "none";
 const kysymyksetblokki = document.getElementById("kysymykset");
 kysymyksetblokki.style.display = "none";
+const leaderboardhtml = document.getElementById("leaderboard");
+leaderboardhtml.style.display = "none";
 const valitsealoituslentokenttä = document.getElementById(
   "valitsealoituslentokenttä",
 );
@@ -54,7 +56,9 @@ async function alotuskenttä() {
 let starterairport;
 let playermarker;
 let gamemarkers = new Map();
+let airportsgonethrough = new Map();
 
+let difficulty = "helppo"; // "helppo" / "vaikea"
 //https://stackoverflow.com/questions/14560999/using-the-haversine-formula-in-javascript
 const haversineDistance = ([lat1, lon1], [lat2, lon2]) => {
   const toRadian = (angle) => (Math.PI / 180) * angle;
@@ -140,6 +144,7 @@ async function mene(ident, points) {
     }
     moveto(ident);
   } else {
+    userpoints -= points;
     moveto(ident);
   }
 }
@@ -151,18 +156,72 @@ async function moveto(ident) {
   aloitapeli(airport, true);
 }
 window.mene = mene;
+let start = 0;
+window.lopetapeli = async () => {
+  if (!confirm("oikeastikko haluat lopettaa pelin?")) {
+    return alert("ei lopeteta sitten :)");
+  }
+  const nimi = prompt("anna nimes listalle");
+  await fetch("http://localhost:3000/save", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      nimi,
+      userpoints,
+      lentokentät,
+      start,
+      end: Date.now(),
+    }),
+  });
+  const leaderboard = await fetch("http://localhost:3000/leaderboard").then(
+    (r) => r.json(),
+  );
+  alotusnäyttö.style.display = "none";
+  asetukset.style.display = "none";
+  vaikeustasomenu.style.display = "none";
+  valitsealoituslentokenttä.style.display = "none";
+  leaderboardhtml.style.display = "";
+  document.getElementById("pelipöytä").innerHTML = "";
+  if (layerGrouppa) layerGrouppa.clearLayers();
+  for (let [nimi, userpoints, lentokentät, start, end] of leaderboard) {
+    const tr = document.createElement("tr");
+    const _nimi = document.createElement("td");
+    _nimi.textContent = nimi;
+    const _userpoints = document.createElement("td");
+    _userpoints.textContent = userpoints;
+    const _lentokentät = document.createElement("td");
+    _lentokentät.textContent = lentokentät;
+    const _start = document.createElement("td");
+    _start.textContent = new Date(Number(start)).toLocaleString();
+    const _end = document.createElement("td");
+    _end.textContent = new Date(Number(end)).toLocaleString();
+
+    tr.appendChild(_nimi);
+    tr.appendChild(_userpoints);
+    tr.appendChild(_lentokentät);
+    tr.appendChild(_start);
+    tr.appendChild(_end);
+    document.getElementById("pelipöytä").appendChild(tr);
+  }
+};
 
 let userpoints = 0;
 var layerGrouppa;
 let lentokentät = 0;
 async function aloitapeli(airport, moved = false) {
   lentokentät++;
+  airportsgonethrough.set(airport.ident, lentokentät);
   alotusnäyttö.style.display = "none";
   asetukset.style.display = "none";
   vaikeustasomenu.style.display = "none";
   valitsealoituslentokenttä.style.display = "none";
   console.log(airport);
-  if (!moved) starterairport = airport;
+  if (!moved) {
+    starterairport = airport;
+    start = Date.now();
+  }
   const airports = await fetch("http://localhost:3000/airports").then((resp) =>
     resp.json(),
   );
@@ -199,7 +258,8 @@ async function aloitapeli(airport, moved = false) {
     continent,
     iso_country,
   ] of airports) {
-    if (ident == airport.ident) continue; // skippaa oma
+    if (ident == airport.ident || airportsgonethrough.get(ident) != null)
+      continue; // skippaa oma tai jos on käyny täällä
     if (type == "large_airport") {
       // vaan isot, jos on enemmän, sivu kaatuu
       // tekee markereita
@@ -226,7 +286,8 @@ async function aloitapeli(airport, moved = false) {
   playermarker
     .bindPopup(
       moved
-        ? `Tämä on ${airport.name}. Tervetuloa. Sinulla on ${userpoints} pistettä ja tämä on sinun #${lentokentät} lentokenttä.`
+        ? `Tämä on ${airport.name}. Tervetuloa. Sinulla on ${userpoints} pistettä ja tämä on sinun #${lentokentät} lentokenttä.
+        <button onclick="window.lopetapeli()">Lopeta peli</button>`
         : "Tämä on sinä.<br>Kaikki punaisella markerilla olevat paikat ovat valittavissa.<br>Kun painat sitä, pääset valitsemaan haluatko lentää sinne.",
     )
     .openPopup();

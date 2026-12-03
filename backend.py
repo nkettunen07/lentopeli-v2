@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask,request, jsonify
 from flask_cors import CORS
 import os
 from dotenv import load_dotenv
@@ -40,6 +40,17 @@ def airports():
     result = fetchall("""
         SELECT *
         FROM airport
+    """)
+    if result == None:
+        return {
+            "error": "Not foundia"
+        }
+    return result
+@app.route('/leaderboard')
+def leaderboard():
+    result = fetchall("""
+        SELECT *
+        FROM leaderboard
     """)
     if result == None:
         return {
@@ -88,5 +99,39 @@ def starter():
         "YMML" #Melbourne International Airport
         ]
     return starterairports
+@app.route('/save', methods=["POST"])
+def save():
+    nimi = request.json['nimi']
+    userpoints = request.json['userpoints']
+    lentokentät = request.json['lentokentät']
+    start = request.json['start']
+    end = request.json['end']
+
+    # tarkista onko leaderboard pöytää
+    onpöytä = False
+    cursor = connection.cursor()
+
+    cursor.execute("SHOW TABLES")
+
+    for x in cursor:
+        x = x[0]
+        if x == "leaderboard":
+            onpöytä = True
+    if onpöytä == False:
+        # ok tehdään uus pöytä
+        cursor = connection.cursor()
+
+        cursor.execute("CREATE TABLE leaderboard (name TEXT, userpoints INT, lentokentat INT, start BIGINT, end BIGINT)")
+
+    cursor = connection.cursor()
+
+    sql = "INSERT INTO leaderboard(name, userpoints, lentokentat,start,end) VALUES (%s, %s, %s, %s, %s)"
+    val = (nimi, userpoints, lentokentät, start, end)
+    cursor.execute(sql, val)
+
+    connection.commit()
+    return {
+        "success": True
+    }
 
 app.run(use_reloader=True, host='127.0.0.1', port=3000)
