@@ -1,5 +1,7 @@
+
 body {
   margin: 0;
+  font-family: 'Courier New', Courier, monospace;
 }
 .kysymys {
   position: absolute;
@@ -32,3 +34,11 @@ button {
   color: white;
   border-color: white;
 }
+#kentät div{
+  color: orange;
+  background-color: white;
+  text-align: center;
+  border-radius: .5em;
+
+}
+
