@@ -19,13 +19,68 @@
   </head>
   <body>
     <div>
-      <!--TODO: siirtää css tiedostoon-->
+      <!--TODO: siirtää stylet css tiedostoon-->
       <div
         id="map"
         style="position: absolute; width: 100vw; height: 100vh"
       ></div>
+
+      <!--valikkonappi, näkyy vain kun peli on käynnissä-->
+      <button id="valikkoBtn" style="display: none">Valikko</button>
+
+      <!--tavaraa keskellä ruutua kuten mainmenu, asetukset jne-->
+      <div id="alotusnäyttö" class="keskellä">
+        <h1>Lentopeli</h1>
+        <button id="btn1">Aloita peli</button>
+        <button id="btn2">Vaikeustaso</button>
+        <button id="btn3">Asetukset</button>
+      </div>
+      <div id="leaderboard" style="display: none" class="keskellä">
+        <h1>Lentopeli - leaderboard</h1>
+        <table>
+          <thead>
+            <tr>
+              <th>Nimi</th>
+              <th>Pointsit</th>
+              <th>Lentokentät</th>
+              <th>Aloitus</th>
+              <th>Lopetus</th>
+            </tr>
+          </thead>
+          <tbody id="pelipöytä"></tbody>
+        </table>
+      </div>
+      <div id="valitsealoituslentokenttä" class="keskellä">
+        <h1>valitse aloitus lentokenttä</h1>
+        <div id="kentät">Ladataan...</div>
+        <button id="kentatTakaisin">Takaisin</button>
+      </div>
+      <div id="Asetukset" class="keskellä">
+        <h1>Asetukset</h1>
+        <button id="aaniBtn">Ääni: päällä</button>
+        <button id="asetuksetTakaisin">Takaisin</button>
+      </div>
+      <div id="Vaikeustaso" class="keskellä">
+        <h1>Vaikeustaso</h1>
+        <p id="valittuVaikeus">Valittu: helppo</p>
+        <button id="helppoBtn">Helppo</button>
+        <button id="keskiBtn">Keski</button>
+        <button id="vaikeaBtn">Vaikea</button>
+        <button id="vaikeusTakaisin">Takaisin</button>
+      </div>
+
+      <!--tavaraa alhaalla ruutua kuten kysymykset jne-->
+      <div id="kysymykset" class="kysymys">
+        <h1>Lentopeli</h1>
+        <button id="btn1"></button>
+        <button id="btn2"></button>
+        <button id="btn3"></button>
+        <button id="btn4"></button>
+      </div>
     </div>
+
     <!--leafletin käyttö vaatii "module" typen käyttöä (eli import export jne toimivat vain tämän kanssa)-->
-    <script type="module" src="pelikoodi.js"></script>
+    <script src="kysymykset.js"></script>
+    <script type="module" defer src="pelikoodi.js"></script>
   </body>
 </html>

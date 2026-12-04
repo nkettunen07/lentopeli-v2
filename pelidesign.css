@@ -1,3 +1,185 @@
+/* Värit: vaihda näitä niin koko ulkoasu muuttuu */
+:root {
+  --vari-paa: #0e9aa7; /* nappien pääväri: turkoosi */
+  --vari-kirkas: #3dccc7; /* hehku ja hover */
+  --vari-tumma: #12355b; /* taustan sävy */
+  --vari-vaalea: #e8f7fa; /* korttien ja taulukon tausta */
+}
+
 body {
   margin: 0;
+  font-family: "Courier New", Courier, monospace;
+}
+.kysymys {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+}
+.keskellä {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  /* tumma tausta kartan päällä */
+  background: radial-gradient(
+    circle at center,
+    rgba(18, 53, 91, 0.45),
+    rgba(8, 20, 40, 0.85)
+  );
+  backdrop-filter: blur(3px);
+}
+
+/* Otsikot */
+.keskellä h1 {
+  color: white;
+  font-size: clamp(2rem, 6vw, 4rem);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  text-shadow:
+    0 0 14px var(--vari-kirkas),
+    2px 2px 6px rgba(0, 0, 0, 0.7);
+  margin-bottom: 0.8em;
+  text-align: center;
+}
+#valittuVaikeus {
+  color: white;
+  font-size: 1.2em;
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* Napit */
+button {
+  background-color: var(--vari-paa);
+  border-radius: 0.5em;
+  color: white;
+  border-color: white;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    filter 0.15s,
+    background-color 0.15s;
+}
+button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+button:active {
+  transform: translateY(1px);
+}
+.keskellä button {
+  min-width: 14em;
+  padding: 0.7em 1.2em;
+  margin: 0.4em;
+  font-size: 1.1em;
+  font-weight: bold;
+  border: 2px solid white;
+  border-radius: 0.8em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* Kysymysnapit */
+.kysymys button {
+  padding: 0.7em 1.2em;
+  margin: 0 0.4em 1.5em;
+  font-size: 1.1em;
+  font-weight: bold;
+  border: 2px solid white;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* Lentokenttävalinnat */
+#kentät {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+  font-size: 1.2em;
+}
+#kentät div {
+  color: var(--vari-paa);
+  background-color: var(--vari-vaalea);
+  text-align: center;
+  border-radius: 0.8em;
+  padding: 0 1.5em;
+  margin: 0.4em;
+  min-width: 16em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+#kentät div.clickable {
+  cursor: pointer;
+}
+#kentät div.clickable:hover {
+  transform: scale(1.04);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+#kentät h2 {
+  margin: 0.6em 0;
+  font-size: 1.2em;
+}
+
+/* Leaderboard */
+#leaderboard table {
+  background: white;
+  color: #333;
+  border-collapse: collapse;
+  border-radius: 0.8em;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+#leaderboard th {
+  background: var(--vari-paa);
+  color: white;
+  padding: 0.7em 1em;
+}
+#leaderboard td {
+  padding: 0.6em 1em;
+  border-top: 1px solid #ddd;
+  text-align: center;
+}
+#leaderboard tbody tr:nth-child(even) {
+  background: var(--vari-vaalea);
+}
+
+#valikkoBtn {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 2000; /* kartan ja kysymysten päällä */
+  padding: 0.5em 1em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* "Takaisin" napit värisin tummanharmaaks ja siirsin vähän sitä toisistä nappuloista */
+#vaikeusTakaisin,
+#asetuksetTakaisin,
+#kentatTakaisin {
+  background-color: #444;
+  margin-top: 2.5em;
+}
+#vaikeusTakaisin:hover,
+#asetuksetTakaisin:hover,
+#kentatTakaisin:hover {
+  background-color: #666;
+}
+/* Zoom sisään ja ulos napit näkyvät vain silloin kun peli on käynnissä */
+body:not(.pelissa) .leaflet-control-zoom {
+  display: none;
 }
