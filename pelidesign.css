@@ -183,3 +183,17 @@ button:active {
 body:not(.pelissa) .leaflet-control-zoom {
   display: none;
 }
+
+#pistenaytto {
+  position: fixed;
+  top: 10px;
+  left: 60px;
+  z-index: 2000;
+  background-color: var(--vari-paa);
+  color: white;
+  padding: 0.5em 1em;
+  border-radius: 0.5em;
+}
+body:not(.pelissa) #pistenaytto {
+  display: none;
+}

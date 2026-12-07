@@ -136,6 +136,7 @@ async function mene(ident, points) {
       });
       if (oliko_oikein == "ok") {
         userpoints += vaikeusasetukset[difficulty].palkinto;
+        paivitaPisteet();
         if (userpoints >= points) {
           const jatka = confirm(
             "haluatko jatkaa kysymyksien kanssa? paina ok, jos et, paina cancel.",
@@ -219,8 +220,14 @@ window.lopetapeli = async () => {
 let userpoints = 0;
 var layerGrouppa;
 let lentokentät = 0;
+// päivittää pistenäytön ruudun yläreunassa
+function paivitaPisteet() {
+  document.getElementById("pistenaytto").textContent =
+    `Pisteet: ${userpoints} | Lentokentät: ${lentokentät}`;
+}
 async function aloitapeli(airport, moved = false) {
   lentokentät++;
+  paivitaPisteet();   // ← tämä rivi on uusi
   airportsgonethrough.set(airport.ident, lentokentät);
   valikkoBtn.style.display = ""; // näyttää "Valikko" nappi pelin aikana
   document.body.classList.add("pelissa");
@@ -426,4 +433,21 @@ document.addEventListener("click", (e) => {
   } else if (e.target.closest("button")) {
     soita(600);
   }
+});
+// "Pelaa uudestaan" nappi leaderboardiin
+document.getElementById("uudestaanBtn").addEventListener("click", () => {
+  // nollataan pelin tila
+  userpoints = 0;
+  lentokentät = 0;
+  start = 0;
+  starterairport = undefined;
+  airportsgonethrough = new Map();
+  gamemarkers = new Map();
+  if (layerGrouppa) layerGrouppa.clearLayers();
+  map.closePopup();
+  map.setView([0, 0], 2);
+
+  // leaderboard piiloon, alkuvalikko esiin
+  leaderboardhtml.style.display = "none";
+  alotusnäyttö.style.display = "";
 });
