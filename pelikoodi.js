@@ -61,6 +61,7 @@ let airportsgonethrough = new Map();
 
 let difficulty = "helppo"; // "helppo" / "keski" / "vaikea"
 let aanet = true;
+let kysytyt = new Set();
 const vaikeusasetukset = {
   helppo: { jakaja: 100, palkinto: 25 },
   keski: { jakaja: 75, palkinto: 20 },
@@ -87,14 +88,27 @@ const haversineDistance = ([lat1, lon1], [lat2, lon2]) => {
   let finalDistance = RADIUS_OF_EARTH_IN_KM * c;
   return finalDistance;
 };
+// kysyy kysymyksen jota ei ole vielä kysytty
+function arvoKysymys() {
+  if (kysytyt.size >= window.questions.length) {
+    kysytyt.clear();
+  }
+
+  let indeksi;
+  do {
+    indeksi = Math.floor(Math.random() * window.questions.length);
+  } while (kysytyt.has(indeksi));
+
+  kysytyt.add(indeksi);
+  return window.questions[indeksi];
+}
 async function mene(ident, points) {
   console.log(ident, points);
   if (userpoints < points) {
     alert(`tarvitset ${points - userpoints} pistettä. Aloitamme kysymykset!`);
     kysymyksetblokki.style.display = "";
     while (true) {
-      const randomkysymys =
-        window.questions[Math.floor(Math.random() * window.questions.length)];
+      const randomkysymys = arvoKysymys();
       document.querySelector("#kysymykset h1").textContent =
         randomkysymys.kysymys;
       document.querySelector("#kysymykset #btn1").textContent =
